@@ -82,6 +82,11 @@ const router = createRouter({
           component: defineAsyncComponent(() => import('@/views/administrative/restaurant/RestaurantView.vue')),
           meta: {requiresAuth: true}
         },
+        {
+          path: 'printers',
+          component: defineAsyncComponent(() => import('@/views/configuration/Printer/PrinterView.vue')),
+          meta: {requiresAuth: true}
+        },
       ]
     },
     {
