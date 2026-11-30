@@ -290,6 +290,12 @@ export default defineComponent({
         isCurrentRestaurant(restaurant: Restaurant){
             return this.restaurant?.id  == restaurant.id
         },
+        isShortcutActive(prefix: string){
+            if (prefix === '/'){
+                return this.$route.path === '/'
+            }
+            return this.$route.path.startsWith(prefix)
+        },
         isActiveTransfertStepperPanelClass(index: number){
             return this.transfertStepIndex === index ? 'active' : ''
         },

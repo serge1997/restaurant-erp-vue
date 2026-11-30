@@ -190,6 +190,38 @@
 .navbar-restaurant-chevron {
     font-size: 9px;
 }
+.navbar-shortcuts {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 10px;
+    margin-left: 4px;
+    border-left: 1px solid var(--border);
+}
+.navbar-shortcut-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text2);
+    background: var(--surface2);
+    flex-shrink: 0;
+    transition: background .12s, color .12s;
+}
+.navbar-shortcut-btn:hover {
+    background: var(--c-dark-green-light);
+    color: var(--c-green-primary);
+}
+.navbar-shortcut-active {
+    background: var(--c-green-primary);
+    color: #fff;
+}
+.navbar-shortcut-active:hover {
+    background: var(--c-dark-green-primary);
+    color: #fff;
+}
 .navbar-clock {
     display: flex;
     align-items: center;
