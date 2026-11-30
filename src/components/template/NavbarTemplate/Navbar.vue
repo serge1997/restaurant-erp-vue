@@ -23,6 +23,14 @@
                     </span>
                 </div>
             </div>
+            <div class="navbar-shortcuts">
+                <router-link to="/menu" class="navbar-shortcut-btn" :class="{ 'navbar-shortcut-active': isShortcutActive('/menu') }" title="Cardápio">
+                    <i class="pi pi-book s-sm"></i>
+                </router-link>
+                <router-link to="/orders" class="navbar-shortcut-btn" :class="{ 'navbar-shortcut-active': isShortcutActive('/orders') }" title="Pedidos">
+                    <i class="pi pi-shopping-cart s-sm"></i>
+                </router-link>
+            </div>
         </div>
         <div class="app-navbar-right">
             <span class="navbar-clock">

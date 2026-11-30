@@ -34,7 +34,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import InputText from 'primevue/inputtext';
-import InputMask from 'primevue/InputMask';
+import InputMask from 'primevue/inputmask';
 export default defineComponent({
     components: {
         InputText,
