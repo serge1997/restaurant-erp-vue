@@ -24,6 +24,9 @@
                 </div>
             </div>
             <div class="navbar-shortcuts">
+                <router-link to="/" class="navbar-shortcut-btn" :class="{ 'navbar-shortcut-active': isShortcutActive('/') }" title="Início">
+                    <i class="pi pi-home s-sm"></i>
+                </router-link>
                 <router-link to="/menu" class="navbar-shortcut-btn" :class="{ 'navbar-shortcut-active': isShortcutActive('/menu') }" title="Cardápio">
                     <i class="pi pi-book s-sm"></i>
                 </router-link>
