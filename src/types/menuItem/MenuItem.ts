@@ -10,6 +10,7 @@ export interface MenuItemProps {
     featured_types?: number[]
     technicalSheet?: Array<any>
     use_side_dish?: boolean
+    category: Pick<MenuCategoryProps, "name" | "type">
 }
 export enum FeaturedMenuItemEnum{
     CHEF_DISH = 1,

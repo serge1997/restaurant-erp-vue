@@ -40,39 +40,46 @@ export const getSideDishTotalOfItem = (cart: CartProps): number => {
 export class Cart {
     private items: CartProps[] = []
     private sideDishe?: SideDish
+    private storage: CartProps[] = []
     constructor(
-        private cart: CartProps
+        private props: CartProps[]
     ){
-        this.cart.subtotal = cart.item.price.value
+        //this.cart.subtotal = cart.item.price.value
+        this.props.map(c => {
+            c.subtotal = c.item.price.value
+        })
+        this.storage = Cart.load()
     }
 
-    getCart(): CartProps {
-        return this.cart
+    getCart(): CartProps[] {
+        return this.storage
     }
 
-    static create(cart: CartProps): Cart{
-        return new Cart(cart)
+    static create(props?: CartProps[] | null): Cart{
+        return new Cart(props || [])
     }
     add() {
-        const all = Cart.load() || []
-        const has = this.get(this.cart.item.id)
-        if (has) {
-            const index = all!.findIndex(a => a.item.id == this.cart.item.id)
-            const price = this.getItemPriceToUse(this.cart.item)
-            has.quantity += 1
-            has.subtotal = has.quantity * price
-            all[index] = has
-        }else{
-            const price = this.getItemPriceToUse(this.cart.item)
-            this.cart.subtotal = price
-            this.cart.sideDisheItems = []
-            all!.push(this.cart)
-        }
-        this.items = all
+        this.props.map(ca => {
+            const has = this.get(ca.item.id)
+            if (has) {
+                const index = this.storage!.findIndex(a => a.item.id == ca.item.id)
+                const price = this.getItemPriceToUse(ca.item)
+                has.quantity += 1
+                has.subtotal = has.quantity * price
+                this.storage![index] = has
+            }else{
+                const price = this.getItemPriceToUse(ca.item)
+                ca.subtotal = price
+                ca.sideDisheItems = []
+                this.storage!.push(ca)
+            }
+        })
+
+        this.items = this.storage
         this.save()
     }
 
-    all(): CartProps[] | null{
+    all(): CartProps[] | null | undefined{
         return Cart.load()
     }
 
@@ -83,24 +90,24 @@ export class Cart {
     }
 
     get(id: number): CartProps | null {
-        const carts = Cart.load()
-        const result = carts?.find(c => c.item.id == id) || null
+       // const carts = Cart.load()
+        const result = this.storage!?.find(c => c.item.id == id) || null
         return result
 
     }
-    static delete(id: number): void {
-        const carts = Cart.load()
-        if (carts){
-            const index = carts.findIndex(c => c.item.id == id)
+    delete(id: number): void {
+        const item = this.get(id)
+        if (item){
+            const index = this.storage!.findIndex(c => c.item.id == id)
             if (index >= 0){
-                carts.splice(index, 1)
-                localStorage.setItem("cart", JSON.stringify(carts))
+                this.storage!.splice(index, 1)
+                localStorage.setItem("cart", JSON.stringify(this.storage!))
             }
         }
     }
-    static has(id: number): boolean {
-        const carts = Cart.load()
-        const result = carts?.find(c => c.item.id == id) || null
+    has(id: number): boolean {
+        //const carts = Cart.load()
+        const result = this.storage!?.find(c => c.item.id == id) || null
         return result ? true : false
 
     }
@@ -109,15 +116,15 @@ export class Cart {
         return this.all()?.length || 0
     }
     decrement(index: number){
-        const carts = Cart.load()
-        if (carts && carts[index]){
-            if (carts[index].quantity >= 2) {
-                carts[index]!.quantity -= 1
-                const price = this.getItemPriceToUse(carts[index].item)
-                const subtotal = carts[index]!.quantity * price
-                carts[index].subtotal = subtotal
-                this.cart = carts[index]
-                this.items = carts
+        //const carts = Cart.load()
+        if (this.storage![index] && this.storage![index]){
+            if (this.storage![index].quantity >= 2) {
+                this.storage![index]!.quantity -= 1
+                const price = this.getItemPriceToUse(this.storage![index].item)
+                const subtotal = this.storage![index]!.quantity * price
+                this.storage![index].subtotal = subtotal
+                //this.storage![index] = carts[index]
+                this.items = this.storage!
                 this.save()
             }
         }
@@ -130,35 +137,36 @@ export class Cart {
         }
         return price
     }
-    canDecrement(){
-        return this.cart.quantity >= 2
+    canDecrement(index: number){
+        if(this.storage![index]){
+            return this.storage![index].quantity >= 2
+        }
+        return false
     }
     increment(index: number){
-        const carts = Cart.load()
-        if (carts && carts[index]){
-            carts[index]!.quantity += 1
-            const price = this.getItemPriceToUse(carts[index].item)
-            const subtotal = carts[index]!.quantity * price
-            carts[index].subtotal = subtotal
-            this.cart = carts[index]
-            this.items = carts
+        //const carts = Cart.load()
+        if (this.storage! && this.storage![index]){
+            this.storage![index]!.quantity += 1
+            const price = this.getItemPriceToUse(this.storage![index].item)
+            const subtotal = this.storage![index]!.quantity * price
+            this.storage![index].subtotal = subtotal
+            this.items = this.storage!
             this.save()
         }
     }
 
-    static load(): CartProps[]|null {
+    static load(): CartProps[] {
         const storage = localStorage.getItem("cart")
-        if (!storage) return null
+        if (!storage) return []
         const carts = JSON.parse(storage) as Array<CartProps>
         return carts
     }
     static clear() {
         localStorage.removeItem("cart")
     }
-    static total(): number {
-        const carts = Cart.load()
+    total(): number {
         let total = 0
-        carts?.map(c => {
+        this.storage!?.map(c => {
             total += c.item.price.value * c.quantity
             if(c.side_dishes?.length){
                 c.side_dishes.map(s => {
@@ -172,7 +180,7 @@ export class Cart {
         localStorage.setItem("cart", JSON.stringify(this.items))
     }
 
-    static toPayload(crts: CartProps[] | undefined = undefined): CartPayload[] {
+    toPayload(crts: CartProps[] | undefined = undefined): CartPayload[] {
         if (crts){
             const payload = crts.map(c => {
                 return {
@@ -192,8 +200,8 @@ export class Cart {
             })
             return payload
         }
-        const carts = Cart.load()
-        const payload = carts?.map(c => {
+        const carts = Cart.create()
+        const payload = carts.storage?.map(c => {
             return {
                 menu_item_id: c.item.id,
                 quantity: c.quantity,
@@ -208,8 +216,9 @@ export class Cart {
         }) || []
         return payload
     }
-    getItemSideDish(): SideDish | null {
-        const cartItem = this.get(this.cart.item.id)
+    getItemSideDish(index: number): SideDish | null {
+        const element = this.storage![index]
+        const cartItem = this.get(element?.item.id || 0)
         if(!cartItem?.side_dishes){
             return null
         }
@@ -222,11 +231,11 @@ export class Cart {
 
     static createOrIncrementSideDish(index: number, sideDish: SideDish) {
         const item = Cart.getItem(sideDish.menu_item_id)
-        const cartItems = Cart.load()
-        if(item && cartItems?.length){
-            const cart = new Cart(item)
+        const cartItems = Cart.create()
+        if(item && cartItems.storage?.length){
+            const cart = new Cart([item])
             cart.sideDishe = sideDish
-            const sideDishExists = cart.getItemSideDish()
+            const sideDishExists = cart.getItemSideDish(index)
             if(sideDishExists && item.side_dishes?.length){
                 const price = cart.getItemPriceToUse(sideDishExists)
                 const sideDishIndex = item.side_dishes!.findIndex(s => s.id == sideDish.id)
@@ -240,8 +249,8 @@ export class Cart {
                 sideDish.subtotal = sideDish.quantity * price
                 item.side_dishes.push(sideDish)
             }
-            cartItems[index] = item
-            cart.items = cartItems
+            cartItems.storage[index] = item
+            cart.items = cartItems.storage
             cart.save()
         }
     }
@@ -249,10 +258,10 @@ export class Cart {
         const item = Cart.getItem(sideDish.menu_item_id)
         const cartItems = Cart.load()
         if(item && cartItems?.length){
-            const cart = new Cart(item)
+            const cart = new Cart([item])
             const price = cart.getItemPriceToUse(item.item)
             cart.sideDishe = sideDish
-            const sideDishExists = cart.getItemSideDish()
+            const sideDishExists = cart.getItemSideDish(index)
             if(sideDishExists && item.side_dishes?.length){
                 const sideDishIndex = item.side_dishes!.findIndex(s => s.id == sideDish.id)
                 if (sideDishExists.quantity == 0) {
@@ -284,19 +293,23 @@ export class Cart {
         return sideElement
     }
 
-    static deleteSideDish(index: number, id: number, ): void {
-        const carts = Cart.load()
-        if (carts){
-            const item = carts[index]
+    deleteSideDish(index: number, id: number): void {
+        //const carts = Cart.load()
+        if (this.storage![index]){
+            const item = this.storage![index]
             if(!item?.side_dishes){
                 return
             }
             const sideDishIndex = item.side_dishes.findIndex(s => s.id == id)
             if (index >= 0){
                 item.side_dishes.splice(sideDishIndex, 1)
-                carts[index] = item
-                localStorage.setItem("cart", JSON.stringify(carts))
+                this.storage![index] = item
+                localStorage.setItem("cart", JSON.stringify(this.storage!))
             }
         }
+    }
+
+    get store(): CartProps[] {
+        return this.storage || []
     }
 }

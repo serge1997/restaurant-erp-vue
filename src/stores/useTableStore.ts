@@ -22,6 +22,9 @@ export const useTableStore = defineStore("tables", {
         async loadAvailables() {
             const { data } = await tableService.getAvailables<TableProps>()
             this.availabes = data
+        },
+        getById(id: number): TableProps | undefined{
+            return this.tables.find(t => t.id == id)
         }
     }
 })

@@ -60,7 +60,8 @@ export default defineComponent({
             this.formStore.openForm()
         },
         setCartTotal(){
-            this.cartTotal = Cart.total()
+            const cart = Cart.create()
+            this.cartTotal = cart.total()
         },
         loadCart(){
             this.setCartTotal()

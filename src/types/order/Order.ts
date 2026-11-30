@@ -1,3 +1,4 @@
+import type { CartProps } from "../cart/Cart"
 import type { MenuItemProps } from "../menuItem/MenuItem"
 import type { TableProps } from "../table/Table"
 
@@ -24,19 +25,19 @@ export enum OrderStatus {
 
 export interface OrderResponse {
     id: number
-    status: {value: string, label: number, severity: string}
+    status?: {value: string, label: number, severity: string}
     table: TableProps
     customer_name: string | null
-    waiter_name: string
-    since: string
-    observation: string
+    waiter_name?: string
+    since?: string
+    observation?: string
     items: OrderItemResponse[],
-    payment_status:{
+    payment_status?:{
         value: string,
         label: string,
         is_paid: boolean
     },
-    payment_method: {
+    payment_method?: {
         value?: string,
         label?: string
     },
@@ -77,4 +78,18 @@ export const orderStatusOptions = [
 
 export const orderTotal = (items: OrderItemResponse[]): number => {
     return items.reduce((acc, curr) => acc + curr.unit_price * curr.quantity, 0)
+}
+
+export const orderItemResponseFromCartPayload = (payload: CartProps[]): OrderItemResponse[] => {
+    const orderItems: OrderItemResponse[] = []
+    payload.map(p => {
+        orderItems.push({
+            id: 0,
+            menu_item: p.item,
+            unit_price: Number(p.item.price.value),
+            quantity: p.quantity,
+            subtotal: p.quantity * Number(p.item.price.value),
+        })
+    })
+    return orderItems
 }

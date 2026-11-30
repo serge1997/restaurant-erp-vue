@@ -10,7 +10,7 @@ export interface TableProps {
     number: number
     name?: string | null;
     capacity: number;
-    label: string
+    label?: string
     active_order?: number
 }
 

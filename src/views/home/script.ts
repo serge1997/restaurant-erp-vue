@@ -7,19 +7,22 @@ import ScrollPanel from "primevue/scrollpanel";
 import tableService from "@/services/tableService";
 import alertServices from "@/services/alertServices";
 import { getSeverity, getSvgSeverity, type AlertProps } from "@/types/alert/alert";
+import { usePrinterStore } from "@/stores/usePrinterStore";
 
 export default defineComponent({
     components: {
         ScrollPanel
     },
     setup(props, ctx) {
+        const printerStore = usePrinterStore()
         const auth = useAuthStore()
         return {
             dateToLiteral,
             orderTotal,
             user: auth.getAuth(),
             alertSeverity: getSeverity,
-            alertSVGSeverity: getSvgSeverity
+            alertSVGSeverity: getSvgSeverity,
+            printerStore
         }
     },
 
@@ -58,6 +61,9 @@ export default defineComponent({
         async getAlerts() {
             const { data } = await alertServices.getAll<AlertProps>({limit: 10, query: {is_resolved: false}})
             this.alerts = data
+        },
+        async loadPrinterStore() {
+            await this.printerStore.load()
         }
     },
     mounted() {
@@ -65,5 +71,6 @@ export default defineComponent({
         this.getOpenedOrders()
         this.getAllWithOrderStatus();
         this.getAlerts();
+        this.loadPrinterStore()
     },
 })

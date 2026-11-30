@@ -19,7 +19,7 @@
         </DataTableTemplate>
         <Form
             ref="form"
-            @submitted="search"
+            @submitted="onSubmitted"
         />
     </PageTemplate>
 </template>

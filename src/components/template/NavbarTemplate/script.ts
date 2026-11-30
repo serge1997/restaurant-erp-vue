@@ -6,7 +6,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useTableStore } from "@/stores/useTableStore";
 import { useConfirm } from "primevue/useconfirm";
 import orderService from "@/services/orderService";
-import type { OrderResponse } from "@/types/order/Order";
+import { orderItemResponseFromCartPayload, type OrderResponse } from "@/types/order/Order";
 import { useNotify } from "@/shared/utility/notify";
 import TabView from "primevue/tabview";
 import TabPanel from "primevue/tabpanel";
@@ -29,6 +29,8 @@ import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 import menuItemService from "@/services/menuItemService";
 import type { Paginate } from "@/shared/http/paginate";
+import { toPrinterPayload } from "@/types/Printer/to-printer-dto";
+import { usePrinterStore } from "@/stores/usePrinterStore";
 
 
 export default defineComponent({
@@ -71,6 +73,7 @@ export default defineComponent({
        const confirm = useConfirm()
        const notify = useNotify()
        const chain = restaurant?.chain || null
+       const printerStore = usePrinterStore()
 
        return {
         auth,
@@ -83,6 +86,7 @@ export default defineComponent({
         authStore,
         getItemSideDish: Cart.getItemSideDishByItem,
         getSideDishTotalOfItem: getSideDishTotalOfItem,
+        printerStore
        }
     },
     watch: {
@@ -265,8 +269,9 @@ export default defineComponent({
             this.getIndexedSideDishes[index] = response.data
         },
         deleteCartItem(index: number){
+            const cart = Cart.create()
             if (this.carts[index]){
-                Cart.delete(this.carts[index].item.id)
+                cart.delete(this.carts[index].item.id)
                 this.carts.splice(index, 1)
                 this.$emit('load-cart')
             }
@@ -345,17 +350,35 @@ export default defineComponent({
         },
         async sendOrder(){
            try{
-            this.order.items = Cart.toPayload()
+            const cart = Cart.create()
+            this.order.items = cart.toPayload()
             if (!this.order.id){
                 const response = await orderService.create(this.order)
                 this.notify.success(response.message)
+                if (response.code == 201){
+                    const table = this.tableStore.getById(this.order.table_id)
+                    const printerPayloadFromCart = orderItemResponseFromCartPayload(cart.store)
+                    const printerPayload = toPrinterPayload({
+                        id: this.order.id,
+                        table: {
+                            id: table?.id || 0,
+                            number:  table?.number || 0,
+                            capacity: table?.capacity || 0,
+                        },
+                        customer_name: this.order.customer_name,
+                        waiter: {
+                            name: this.order.waiterName || ''
+                        },
+                        items: printerPayloadFromCart
+                    }, this.printerStore.printers, this.auth)
+                }
                 this.confirm.close()
                 this.visibleCartSidebar = false
                 this.clearCart()
             }else{
                 const updatePayload = this.order
-                const items = Cart.toPayload(this.carts)
-                updatePayload.items = Cart.toPayload(this.carts)
+                const items = cart.toPayload(this.carts)
+                updatePayload.items = cart.toPayload(this.carts)
                 const payloadItems = [] as any[]
                 const activeOrdemItems = this.activeOrder.items
                 items.map((item: any, index: number) => {
@@ -399,10 +422,10 @@ export default defineComponent({
                     }
                     return
                 }
-                const cart = Cart.create(this.carts[index])
-                if(cart.canDecrement()){
+                const cart = Cart.create(this.carts)
+                if(cart.canDecrement(index)){
                     cart.decrement(index)
-                    this.carts[index] = cart.getCart()
+                    this.carts = cart.getCart()
                     this.$emit('load-cart')
                 }
             }
@@ -415,9 +438,9 @@ export default defineComponent({
                     this.carts[index].subtotal = Number(this.carts[index].item.price) * this.carts[index].quantity
                     return
                 }
-                const cart = Cart.create(this.carts[index])
+                const cart = Cart.create(this.carts)
                 cart.increment(index)
-                this.carts[index] = cart.getCart()
+                this.carts = cart.getCart()
                 this.$emit('load-cart')
 
             }
@@ -493,7 +516,8 @@ export default defineComponent({
             this.$emit('load-cart')
         },
         deleteSideDishElement(index: number, sideDish: any){
-            Cart.deleteSideDish(index, sideDish.id)
+            const cart = Cart.create()
+            cart.deleteSideDish(index, sideDish.id)
             this.reloadCart()
             this.currentCartElement.item = this.carts[index] ?? {} as CartProps
             this.currentCartElement.index = index
@@ -527,5 +551,9 @@ export default defineComponent({
         setInterval(() => {
             this.time = new Date().toLocaleTimeString()
         }, 1000)
+
+        if(!this.printerStore.printers.length){
+            this.printerStore.reload()
+        }
     },
 })

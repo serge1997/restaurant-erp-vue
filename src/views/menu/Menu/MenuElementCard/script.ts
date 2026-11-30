@@ -40,18 +40,19 @@ export default defineComponent({
     },
     methods: {
         addToCart() {
-            const cart = Cart.create({
+            const cart = Cart.create([{
                 quantity: 1,
                 item: this.item as MenuItemProps,
                 subtotal: 0
-            })
+            }])
             this.hasElement = true
             cart.add()
             this.$emit("element-added")
             this.notify.success("Adicionado no carinho")
         },
         cartHas() {
-            this.hasElement = Cart.has(this.item!.id)
+            const cart = Cart.create()
+            this.hasElement = cart.has(this.item!.id)
         }
     },
     created(){

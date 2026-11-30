@@ -1,3 +1,5 @@
+import type { ToPrinterItemDTO } from "./to-printer-dto"
+
 export enum PrinterSectorEnum {
     KITCHEN = 'kitchen',
     BAR = 'bar',
@@ -29,4 +31,9 @@ export interface PrinterProps {
     port?: number | null
     os_printer_name?: string | null
     is_active: boolean
+}
+
+export const printerIndexOfType = (printers: ToPrinterItemDTO[], sector: PrinterSectorEnum): number => {
+    const index =  printers.findIndex(p => p.printer.sector == sector)
+    return index === 0 || index >= 0 ? index : -1
 }

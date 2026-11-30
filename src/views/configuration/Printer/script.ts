@@ -3,6 +3,8 @@ import Form from "./Form/Form.vue";
 import printerService from "@/services/printerService";
 import { usePageMixin } from "@/stores/usePageMixin";
 import columns from "./columns";
+import { usePrinterStore } from "@/stores/usePrinterStore.ts";
+import type { PrinterProps } from "@/types/Printer/Printer.ts";
 
 export default defineComponent({
     name: "PrinterView",
@@ -12,6 +14,7 @@ export default defineComponent({
     },
 
     setup() {
+        const store = usePrinterStore()
         const {
             data,
             search,
@@ -23,7 +26,8 @@ export default defineComponent({
             data,
             search,
             paginate,
-            metaData
+            metaData,
+            store
         }
     },
     data() {
@@ -35,6 +39,10 @@ export default defineComponent({
     methods: {
         setDataEdit(dataEdit: any) {
             (this.$refs.form as any).populateForm(dataEdit)
+        },
+        async onSubmitted() {
+            await this.search(this.paginate)
+            this.store.set(this.data as PrinterProps[])
         }
     },
     async mounted() {
